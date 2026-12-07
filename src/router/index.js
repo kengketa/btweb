@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { programs } from '../data/programs'
+import { courses } from '../data/courses'
 
 // The home page ships in the main bundle; every other page loads on first visit.
 const AboutView = () => import('../views/AboutView.vue')
@@ -12,6 +13,7 @@ const PrivacyPolicyView = () => import('../views/PrivacyPolicyView.vue')
 const ProgramView = () => import('../views/ProgramView.vue')
 const HallOfFameView = () => import('../views/HallOfFameView.vue')
 const ResultsView = () => import('../views/ResultsView.vue')
+const NotFoundView = () => import('../views/NotFoundView.vue')
 
 const routes = [
   {
@@ -32,7 +34,17 @@ const routes = [
   {
     path: '/courses/:slug',
     name: 'course',
-    component: CourseDetailView
+    component: CourseDetailView,
+    // an unknown course shows the not-found page, keeping the address the visitor typed
+    beforeEnter: (to) =>
+      courses.some((c) => c.slug === to.params.slug)
+        ? true
+        : {
+            name: 'not-found',
+            params: { pathMatch: to.path.slice(1).split('/') },
+            query: to.query,
+            hash: to.hash
+          }
   },
   // /teachers, /camp, /ef, /mep: one view, content from src/data/programs.js
   ...programs.map((p) => ({
@@ -66,7 +78,9 @@ const routes = [
     name: 'privacy-policy',
     component: PrivacyPolicyView
   },
-  { path: '/:pathMatch(.*)*', redirect: '/' }
+  // any other address: a "page not found" page at the same URL (the build also writes
+  // it to 404.html for nginx), not a redirect home, which Google reports as a soft 404
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView }
 ]
 
 // The phone page feed changes the address as the visitor scrolls from one page into

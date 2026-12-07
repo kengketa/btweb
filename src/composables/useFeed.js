@@ -33,10 +33,12 @@ function normalize(post) {
   return {
     id: post.id,
     url: post.permalink_url,
+    // a fixed time zone, so the build server and a visitor's phone print the same day
     date: new Date(post.created_time).toLocaleDateString('th-TH', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric'
+      year: 'numeric',
+      timeZone: 'Asia/Bangkok'
     }),
     title: lines[0] || 'อัลบั้มภาพจาก Brighton',
     excerpt: lines.slice(1).join(' '),
@@ -46,16 +48,36 @@ function normalize(post) {
   }
 }
 
+function setPosts(data) {
+  posts.value = (data?.posts || []).map(normalize).filter((p) => p.images.length)
+}
+
+// Build only (scripts/build.mjs): /news is pre-rendered with the posts in its HTML, so
+// search engines read the news without running JavaScript. The page also carries the
+// same feed as window.__BT_FEED__, so the browser's first render matches that HTML.
+export function primeFeed(data) {
+  setPosts(data)
+  loaded.value = true
+}
+
+export function resetFeed() {
+  posts.value = []
+  loaded.value = false
+  request = null
+}
+
 export function loadFeed() {
-  // pre-rendered pages ship without the feed, matching the browser's first render
-  // before its fetch returns
+  // other pre-rendered pages ship without the feed, matching the browser's first
+  // render before its fetch returns
   if (import.meta.env.SSR) return Promise.resolve()
+  if (!request && window.__BT_FEED__) {
+    primeFeed(window.__BT_FEED__)
+    request = Promise.resolve()
+  }
   if (!request) {
     request = fetch('/api/facebook-feed.json')
       .then((r) => (r.ok ? r.json() : { posts: [] }))
-      .then((data) => {
-        posts.value = (data.posts || []).map(normalize).filter((p) => p.images.length)
-      })
+      .then(setPosts)
       .catch(() => {})
       .finally(() => {
         loaded.value = true

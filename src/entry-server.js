@@ -10,6 +10,7 @@ export { contact, team } from './data/site'
 export { programs } from './data/programs'
 export { studentsLabel } from './data/about'
 export { pagePaths, SITE_URL } from './data/pages'
+export { primeFeed, resetFeed } from './composables/useFeed'
 
 export async function render(url) {
   const { app, router, head } = createApp({ hydrate: true })
