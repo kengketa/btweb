@@ -22,6 +22,8 @@ export const courses = [
     age: '3–12',
     ageUnit: 'ปี',
     name: 'English Level',
+    // the page's <title>: what parents type into Google (course name + Thai words + พะเยา)
+    seoTitle: 'English Level คอร์สภาษาอังกฤษเด็ก 3–12 ปี พะเยา',
     sub: 'Oxford Curriculum',
     tone: 'red',
     photo: '/images/3_courses/english-level.jpg',
@@ -84,6 +86,8 @@ export const courses = [
     age: '5–12',
     ageUnit: 'ปี',
     name: 'Brighton Phonics',
+    // the page's <title>: what parents type into Google (course name + Thai words + พะเยา)
+    seoTitle: 'Brighton Phonics เรียนโฟนิกส์ 5–12 ปี พะเยา',
     sub: 'Jolly Phonics',
     tone: 'sun',
     photo: '/images/3_courses/brighton-phonics.jpg',
@@ -151,6 +155,8 @@ export const courses = [
     age: 'ม.1–6',
     ageUnit: 'ระดับมัธยม',
     name: '4 Skills English',
+    // the page's <title>: what parents type into Google (course name + Thai words + พะเยา)
+    seoTitle: '4 Skills English ภาษาอังกฤษ ม.1–6 พะเยา',
     sub: 'Oxford · ระดับมัธยม',
     tone: 'blush',
     photo: '/images/3_courses/4-skills-english.jpg',
@@ -194,6 +200,8 @@ export const courses = [
     age: '1:1',
     ageUnit: 'ตัวต่อตัว หรือกลุ่มเล็ก',
     name: 'Private Course',
+    // the page's <title>: what parents type into Google (course name + Thai words + พะเยา)
+    seoTitle: 'Private Course เรียนภาษาอังกฤษตัวต่อตัว พะเยา',
     sub: 'เลือกหัวข้อได้เอง · Exam Prep',
     tone: 'ink',
     photo: '/images/3_courses/private-course.jpg',

@@ -259,7 +259,11 @@ export default {
     const route = useRoute()
     const course = computed(() => courses.find((c) => c.slug === route.params.slug))
     useHead({
-      title: computed(() => `${course.value?.name ?? 'หลักสูตร'} - Brighton Language Academy`),
+      title: computed(() =>
+        course.value?.seoTitle
+          ? `${course.value.seoTitle} | Brighton`
+          : `${course.value?.name ?? 'หลักสูตร'} - Brighton Language Academy`
+      ),
       meta: [{ name: 'description', content: computed(() => course.value?.desc ?? '') }],
       script: computed(() => (course.value ? [jsonLd(courseSchema(course.value))] : []))
     })
