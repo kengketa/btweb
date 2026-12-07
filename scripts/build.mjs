@@ -25,7 +25,18 @@ await build({
   build: { ssr: 'src/entry-server.js', outDir: ssrDir, emptyOutDir: true, copyPublicDir: false }
 })
 
-const { render, courses, contact, team, programs, studentsLabel, pagePaths, SITE_URL } = await import(
+const {
+  render,
+  primeFeed,
+  resetFeed,
+  courses,
+  contact,
+  team,
+  programs,
+  studentsLabel,
+  pagePaths,
+  SITE_URL
+} = await import(
   pathToFileURL(path.join(ssrDir, 'entry-server.js')).href
 )
 
@@ -46,16 +57,36 @@ const template = fs
   .replace('</head>', `${fontPreloads}\n</head>`)
 if (!template.includes('<div id="app"></div>')) throw new Error('index.html has no empty #app')
 
-for (const url of pagePaths) {
-  const { html, headTags, path: rendered } = await render(url)
-  if (rendered !== url) throw new Error(`${url} redirected to ${rendered} while pre-rendering`)
-  const page = template
-    .replace('</head>', `${headTags}\n</head>`)
-    .replace('<div id="app"></div>', () => `<div id="app">${html}</div>`)
-  const file = path.join(outDir, url, 'index.html')
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, page)
+// The Facebook feed cached by scripts/update-feed.cjs (copied in from public/api). /news
+// is rendered with its posts, and carries the same data for the browser to start from.
+const feedFile = path.join(outDir, 'api/facebook-feed.json')
+const feed = fs.existsSync(feedFile) ? JSON.parse(fs.readFileSync(feedFile, 'utf8')) : null
+const FEED_PAGES = new Set(['/news'])
+// inside a <script>, "<" is escaped so no post text can close the tag
+const inlineJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c')
+
+async function renderPage(url, file) {
+  const withFeed = feed && FEED_PAGES.has(url)
+  if (withFeed) primeFeed(feed)
+  try {
+    const { html, headTags, path: rendered } = await render(url)
+    if (rendered !== url) throw new Error(`${url} redirected to ${rendered} while pre-rendering`)
+    const feedTag = withFeed ? `<script>window.__BT_FEED__=${inlineJson(feed)}</script>\n` : ''
+    const page = template
+      .replace('</head>', `${headTags}\n${feedTag}</head>`)
+      .replace('<div id="app"></div>', () => `<div id="app">${html}</div>`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, page)
+  } finally {
+    if (withFeed) resetFeed()
+  }
 }
+
+for (const url of pagePaths) await renderPage(url, path.join(outDir, url, 'index.html'))
+
+// 404.html: the not-found page, for nginx to serve (with a 404 status) at any address
+// that has no file. Not in the sitemap.
+await renderPage('/404', path.join(outDir, '404.html'))
 
 // --- sitemap.xml -----------------------------------------------------------
 fs.writeFileSync(

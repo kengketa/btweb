@@ -82,7 +82,7 @@ fi
 echo "[deploy] building…"
 rm -rf dist-next
 npm run build -- --outDir dist-next --emptyOutDir
-for f in index.html api/facebook-feed.json; do
+for f in index.html 404.html api/facebook-feed.json; do
   [ -s "dist-next/$f" ] || { echo "[deploy] ABORT: build is missing $f — live site left as-is." >&2; exit 1; }
 done
 
