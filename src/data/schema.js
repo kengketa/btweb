@@ -26,6 +26,12 @@ export const school = {
     postalCode: '56000',
     addressCountry: 'TH'
   },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: contact.geo.latitude,
+    longitude: contact.geo.longitude
+  },
+  hasMap: contact.map,
   areaServed: 'จังหวัดพะเยา',
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
@@ -33,7 +39,7 @@ export const school = {
     opens: contact.openingHours.opens,
     closes: contact.openingHours.closes
   },
-  sameAs: [contact.facebook],
+  sameAs: [contact.facebook, contact.lineAccount, contact.map],
   knowsLanguage: ['th', 'en'],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
