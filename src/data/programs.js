@@ -119,6 +119,8 @@ export const programs = [
       schedule: 'จันทร์–พฤหัสบดี 08:30–15:30 น.',
       opens: '08:30',
       closes: '15:30',
+      // the day bookings opened: the camp Events' offers.validFrom (src/data/schema.js)
+      bookingOpens: '2026-10-12',
       price: 1900,
       priceLabel: '1,900 บาท / สัปดาห์',
       bundleLabel: '3 สัปดาห์ 4,900 บาท (ปกติ 5,700 บาท)',
