@@ -160,7 +160,7 @@
                   <div
                     class="absolute -bottom-[42px] left-1/2 grid h-[84px] w-[84px] -translate-x-1/2 place-items-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_16px_rgba(0,0,0,.12)]"
                   >
-                    <BrandLogo class="!h-auto !w-[74px]" sizes="74px" />
+                    <BrandLogo class="!h-[14.8px] !w-[74px]" sizes="74px" />
                   </div>
                 </div>
                 <div class="px-[22px] pt-14 text-center">
@@ -241,7 +241,7 @@
                         <div
                           class="rounded-full bg-white px-5 py-2.5 shadow-[0_3px_0_rgba(27,37,89,.08)]"
                         >
-                          <BrandLogo class="!h-auto !w-[150px]" sizes="150px" />
+                          <BrandLogo class="!h-[30px] !w-[150px]" sizes="150px" />
                         </div>
                       </div>
                       <div class="absolute -bottom-6 -left-3 -right-3 flex items-end">
@@ -329,7 +329,7 @@
                           ‹ กลับ
                         </button>
                         <div class="rounded-full bg-white px-3 py-1.5">
-                          <BrandLogo class="!h-auto !w-[96px]" sizes="96px" />
+                          <BrandLogo class="!h-[19.2px] !w-[96px]" sizes="96px" />
                         </div>
                       </div>
                       <div class="relative mt-4 flex items-center gap-3">

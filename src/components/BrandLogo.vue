@@ -1,11 +1,11 @@
 <template>
   <img
-    :class="small ? 'h-6' : 'h-8'"
+    :class="small ? 'h-6 w-[120px]' : 'h-8 w-40'"
     :sizes="sizes || (small ? '120px' : '160px')"
     :srcset="`${logo300} 300w, ${logo600} 600w`"
     :src="logo300"
     alt="Brighton Language Academy"
-    class="block w-auto"
+    class="block"
     height="60"
     width="300"
   />
@@ -23,7 +23,8 @@ export default {
   name: 'BrandLogo',
   props: {
     small: { type: Boolean, default: false },
-    // the width it is shown at, when a page sizes it itself (h-6 is 120px wide, h-8 160px)
+    // the width it is shown at, when a page sizes it itself. The logo is 5:1, and its CSS
+    // sets both sides (h-6 × 120px, h-8 × 160px) so its box is known before it loads.
     sizes: { type: String, default: '' }
   },
   data() {
