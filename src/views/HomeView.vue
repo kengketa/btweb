@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <!-- Hero: headline on the left, a bento of photos and proof points on the right -->
     <section class="relative">
       <div
@@ -47,19 +47,21 @@
           v-reveal="{ stagger: 70, variant: 'scale' }"
           class="grid grid-flow-row-dense auto-rows-[118px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:grid-rows-[repeat(3,132px)] md:gap-3 lg:grid-rows-[repeat(3,146px)] xl:grid-rows-[repeat(3,164px)]"
         >
+          <!-- sizes: the bento's columns at each breakpoint (2 on phones, then 4), less the
+               .wrap padding and the gaps; at lg and up the bento is ~0.52 of the row -->
           <PhotoBox
             :src="heroPhotos[0]"
             alt="บรรยากาศการเรียนที่ Brighton"
             class="in-zoom lift col-span-2 row-span-2 rounded-[24px] md:rounded-[28px]"
             priority
-            sizes="(min-width: 1024px) 300px, 100vw"
+            sizes="(min-width: 1024px) 280px, (min-width: 768px) calc(50vw - 46px), (min-width: 640px) calc(50vw - 21px), calc(100vw - 32px)"
           />
           <PhotoBox
             :src="heroPhotos[1]"
             alt="Teacher และนักเรียนที่ Brighton"
             class="in-zoom lift rounded-[24px] md:rounded-[28px]"
-            priority
-            sizes="(min-width: 1024px) 150px, 50vw"
+            eager
+            sizes="(min-width: 1024px) 140px, (min-width: 768px) calc(25vw - 29px), (min-width: 640px) calc(25vw - 16px), calc(50vw - 21px)"
           />
           <div
             class="in-zoom lift flex flex-col [rotate:-2deg] justify-between rounded-[24px] bg-sun p-4 shadow-[inset_0_-5px_0_rgba(0,0,0,.08)] md:rounded-[28px] md:p-5"
@@ -69,12 +71,12 @@
               >Happy learning starts here</span
             >
           </div>
+          <!-- hidden on phones, so lazy: a hidden photo that loads lazily is never downloaded -->
           <PhotoBox
             :src="heroPhotos[2]"
             alt="นักเรียน Brighton"
             class="in-zoom lift col-span-2 hidden rounded-[24px] sm:block md:rounded-[28px]"
-            priority
-            sizes="(min-width: 1024px) 300px, 50vw"
+            sizes="(min-width: 1024px) 280px, (min-width: 768px) calc(50vw - 46px), calc(50vw - 21px)"
           />
           <div
             class="in-zoom lift flex flex-col justify-between rounded-[24px] bg-paper p-4 text-ink md:rounded-[28px] md:p-5"
@@ -131,7 +133,7 @@
             :src="heroPhotos[3]"
             alt="กิจกรรมในห้องเรียน Brighton"
             class="in-zoom lift rounded-[24px] md:rounded-[28px]"
-            sizes="(min-width: 1024px) 150px, 50vw"
+            sizes="(min-width: 1024px) 140px, (min-width: 768px) calc(25vw - 29px), (min-width: 640px) calc(25vw - 16px), calc(50vw - 21px)"
           />
         </div>
       </div>
@@ -222,7 +224,7 @@
             sub="Active Learning ผ่านเกม งานศิลปะ และงานประดิษฐ์ ไม่ใช่การท่องจำ"
             title="หนึ่งคาบเรียนที่ Brighton"
           >
-            <LessonSteps :minutes="[10, 15, 25, 10]" :steps="lessonSteps" />
+            <LessonSteps :minutes="lessonMinutes" :steps="lessonSteps" />
           </BentoCard>
 
           <BentoCard
@@ -233,7 +235,7 @@
             tone="paper"
           >
             <CheckSteps
-              :items="teacherStandards.map(([standard]) => standard)"
+              :items="standards"
               complete-label="Teacher ของ Brighton ทุกคนผ่านครบทุกข้อ"
             />
             <template #foot>
@@ -476,7 +478,7 @@
           <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5">
             <a
               :href="contact.line"
-              class="inline-flex h-12 items-center whitespace-nowrap rounded-full bg-[#06C755] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#05A948]"
+              class="inline-flex h-12 items-center whitespace-nowrap rounded-full bg-[#06803A] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#056A30]"
               rel="noopener"
               target="_blank"
               >เพิ่มเพื่อน {{ contact.lineName }}</a
@@ -679,21 +681,17 @@
         ดูรีวิวเพิ่มเติม · อีก {{ reviews.length - reviewsShown }} รีวิว
       </button>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>
+import { defineAsyncComponent, hydrateOnVisible } from 'vue'
 import { useHead } from '@vueuse/head'
 import BentoCard from '@/components/BentoCard.vue'
 import BentoIcon from '@/components/BentoIcon.vue'
-import LevelLadder from '@/components/LevelLadder.vue'
-import ChatDemo from '@/components/ChatDemo.vue'
 import CountUp from '@/components/CountUp.vue'
 import CourseCard from '@/components/CourseCard.vue'
-import LessonSteps from '@/components/LessonSteps.vue'
-import CheckSteps from '@/components/CheckSteps.vue'
 import SectionHead from '@/components/SectionHead.vue'
-import SkillRadar from '@/components/SkillRadar.vue'
 import PhotoBox from '@/components/PhotoBox.vue'
 import IconFacebook from '@/components/icons/IconFacebook.vue'
 import { useRandomPhotos } from '@/composables/useRandomPhotos'
@@ -706,6 +704,28 @@ import { homePhotos } from '@/data/photos'
 import { programBySlug } from '@/data/programs'
 import { appFeatures, radar, sampleChild } from '@/data/parentReport'
 import { ieltsStudents } from '@/data/hallOfFame'
+
+// The moving demos in the "why" bento are below the first screen: their code downloads once
+// the page has finished loading, and they come alive as they near the screen, so the page
+// takes over sooner on load. The pre-rendered HTML shows them (still) until then.
+// Vue skips a lazy hydration for good if the component's props change first, so their props
+// must stay the same objects across re-renders (lessonMinutes, standards: not inline arrays).
+const pageLoaded = () =>
+  new Promise((resolve) =>
+    document.readyState === 'complete'
+      ? resolve()
+      : window.addEventListener('load', resolve, { once: true })
+  )
+const nearScreen = (loader) =>
+  defineAsyncComponent({
+    loader: import.meta.env.SSR ? loader : () => pageLoaded().then(loader),
+    hydrate: hydrateOnVisible({ rootMargin: '300px' })
+  })
+const LevelLadder = nearScreen(() => import('@/components/LevelLadder.vue'))
+const LessonSteps = nearScreen(() => import('@/components/LessonSteps.vue'))
+const CheckSteps = nearScreen(() => import('@/components/CheckSteps.vue'))
+const ChatDemo = nearScreen(() => import('@/components/ChatDemo.vue'))
+const SkillRadar = nearScreen(() => import('@/components/SkillRadar.vue'))
 
 export default {
   name: 'HomeView',
@@ -765,6 +785,9 @@ export default {
       team,
       teacherStandards,
       lessonSteps,
+      // props of the lazily hydrated demos: the same arrays on every render (see nearScreen)
+      lessonMinutes: [10, 15, 25, 10],
+      standards: teacherStandards.map(([standard]) => standard),
       // the numbered strip under the hero, from first visit to seeing results
       journey: [
         { label: 'วัดระดับฟรี', to: { hash: '#why' } },

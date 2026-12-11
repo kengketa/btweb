@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section
       class="wrap grid items-start gap-10 pb-16 pt-10 md:pb-[104px] md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16"
     >
@@ -273,7 +273,7 @@
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

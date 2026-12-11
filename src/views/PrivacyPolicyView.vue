@@ -1,5 +1,5 @@
 <template>
-  <div class="privacy-policy container mx-auto p-4">
+  <div class="page privacy-policy container mx-auto p-4">
     <h1 class="text-3xl font-bold mb-6 text-center">Privacy Policy for Brighton Language Academy</h1>
     <p class="text-sm text-gray-600 mb-8 text-center">Effective Date: December 2, 2025</p>
 
@@ -51,7 +51,7 @@
         We retain your messages only as long as necessary to provide customer service.
       </p>
       <p class="text-gray-700 leading-relaxed">
-        <strong>Request Deletion:</strong> You may request the deletion of your data at any time by messaging us with the word "DELETE" or emailing us at <a href="mailto:admin@brightonedu.com" class="text-blue-600 hover:underline">admin@brightonedu.com</a>. We will remove your information from our records within 30 days.
+        <strong>Request Deletion:</strong> You may request the deletion of your data at any time by messaging us with the word "DELETE" or emailing us at <a href="mailto:admin@brightonedu.com" class="text-blue-600 underline underline-offset-2">admin@brightonedu.com</a>. We will remove your information from our records within 30 days.
       </p>
     </section>
 
@@ -62,7 +62,7 @@
       </p>
       <address class="not-italic text-gray-700 leading-relaxed">
         <strong>Brighton Language Academy</strong><br>
-        Email: <a href="mailto:admin@brightonedu.com" class="text-blue-600 hover:underline">admin@brightonedu.com</a><br>
+        Email: <a href="mailto:admin@brightonedu.com" class="text-blue-600 underline underline-offset-2">admin@brightonedu.com</a><br>
         Address: 56/3 Pratoochai rd. T. Wiang A.MuangPhayao Phayao Province 56000
       </address>
     </section>

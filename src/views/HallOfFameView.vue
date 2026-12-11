@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section class="relative overflow-hidden px-5 pb-12 pt-14 md:pb-16 md:pt-20">
       <div
         class="pointer-events-none absolute -top-[300px] left-1/2 h-[700px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(244,182,63,.26)_0%,rgba(244,182,63,.05)_55%,rgba(244,182,63,0)_72%)]"
@@ -58,12 +58,16 @@
               rel="noopener"
               target="_blank"
             >
+              <!-- the page's LCP on phones: loaded first, and preloaded from <head> (setup) -->
               <img
                 :src="ieltsReport"
+                :srcset="ieltsReportSrcset"
+                :sizes="ieltsReportSizes"
                 alt="ใบรายงานผล IELTS Academic ของนักเรียนไบรท์ตัน"
                 class="block h-auto w-full rounded"
+                decoding="async"
+                fetchpriority="high"
                 height="1140"
-                loading="lazy"
                 width="802"
               />
             </a>
@@ -316,10 +320,13 @@
             >
               <img
                 :src="oxfordReport"
+                :srcset="webpSrcset(oxfordReport)"
                 alt="ใบรายงานผล Oxford Placement Test for Young Learners ของนักเรียนไบรท์ตัน"
                 class="block h-auto w-full rounded"
+                decoding="async"
                 height="1314"
                 loading="lazy"
+                sizes="206px"
                 width="918"
               />
             </a>
@@ -425,7 +432,7 @@
         >
       </BentoCard>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>
@@ -439,8 +446,13 @@ import {
   ieltsStudents,
   journey,
   oxfordReport,
-  oxfordStudents
+  oxfordStudents,
+  webpSrcset
 } from '@/data/hallOfFame'
+
+// the IELTS report's frame is at most 340px wide, less its padding
+const ieltsReportSizes = '296px'
+const ieltsReportSrcset = webpSrcset(ieltsReport)
 
 export default {
   name: 'HallOfFameView',
@@ -454,8 +466,20 @@ export default {
           content:
             'ผลสอบจริงของนักเรียนไบรท์ตัน พะเยา: IELTS Academic Overall 7.0–7.5 ระดับ CEFR C1 และ Oxford Placement Test for Young Learners ระดับ B1 ขึ้นไป'
         }
+      ],
+      link: [
+        {
+          rel: 'preload',
+          as: 'image',
+          href: ieltsReport,
+          imagesrcset: ieltsReportSrcset,
+          imagesizes: ieltsReportSizes,
+          fetchpriority: 'high',
+          key: 'lcp-image'
+        }
       ]
     })
+    return { ieltsReportSizes, ieltsReportSrcset, webpSrcset }
   },
   data() {
     return {

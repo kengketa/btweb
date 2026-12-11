@@ -17,7 +17,16 @@ export async function render(url) {
   await router.push(url)
   await router.isReady()
 
-  const html = await renderToString(app)
+  // ctx.modules: the source modules of every component rendered, for the build to find
+  // their CSS and chunks
+  const ctx = {}
+  const html = await renderToString(app, ctx)
   const { headTags, htmlAttrs } = await renderHeadToString(head)
-  return { html, headTags, htmlAttrs, path: router.currentRoute.value.fullPath }
+  return {
+    html,
+    headTags,
+    htmlAttrs,
+    modules: ctx.modules || new Set(),
+    path: router.currentRoute.value.fullPath
+  }
 }

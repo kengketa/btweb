@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section
       class="wrap grid items-end gap-6 pb-8 pt-10 md:pb-12 md:pt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-16"
     >
@@ -29,7 +29,7 @@
         class="in-zoom col-span-2 h-[260px] rounded-[28px] md:h-[400px] lg:col-span-8 lg:row-span-2 lg:h-auto lg:rounded-[32px]"
         position="center 35%"
         priority
-        sizes="(min-width: 1280px) 780px, 100vw"
+        sizes="(min-width: 1280px) 780px, (min-width: 1024px) calc(67vw - 80px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)"
       />
       <div
         v-for="(st, i) in stats"
@@ -302,7 +302,7 @@
         sizes="(min-width: 640px) 40vw, 100vw"
       />
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

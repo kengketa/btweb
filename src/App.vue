@@ -1,14 +1,17 @@
 <template>
   <div class="min-h-screen overflow-x-clip bg-cream">
     <SiteNav />
-    <RouterView :route="base" />
-    <FeedPage
-      v-for="item in items"
-      :key="item.path"
-      :ref="(page) => (item.el = page?.$el)"
-      :active="$route.path === item.path"
-      :component="item.component"
-    />
+    <!-- the one <main> landmark: the page, and on phones the pages fed in below it -->
+    <main>
+      <RouterView :route="base" />
+      <FeedPage
+        v-for="item in items"
+        :key="item.path"
+        :ref="(page) => (item.el = page?.$el)"
+        :active="$route.path === item.path"
+        :component="item.component"
+      />
+    </main>
     <SiteFooter v-if="!hidesFooter" />
     <MobileActionBar v-if="$route.name !== 'contact'" />
     <BackToTop :above-bar="$route.name !== 'contact'" />

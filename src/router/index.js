@@ -1,9 +1,10 @@
 import { createMemoryHistory, createRouter, createWebHistory, START_LOCATION } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
 import { programs } from '../data/programs'
 import { courses } from '../data/courses'
 
-// The home page ships in the main bundle; every other page loads on first visit.
+// Every page is its own chunk, so a visitor downloads only the page they open (the build
+// preloads it from the page's <head>; see scripts/build.mjs) and the others on first visit.
+const HomeView = () => import('../views/HomeView.vue')
 const AboutView = () => import('../views/AboutView.vue')
 const CoursesView = () => import('../views/CoursesView.vue')
 const ContactView = () => import('../views/ContactView.vue')

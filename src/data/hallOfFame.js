@@ -11,6 +11,10 @@ const band = (n) => n.toFixed(1)
 
 export const ieltsReport = `${IMG}/ielts-report-chaiyaphat.jpg`
 export const oxfordReport = `${IMG}/oxford-report-athiphat.jpg`
+// their WebP copies (scripts/responsive-images.mjs), for srcset: shown under 300px wide,
+// so 720px covers even a 2.4x screen
+export const webpSrcset = (jpg) =>
+  [480, 720].map((w) => `${jpg.replace(/\.jpg$/, `-${w}.webp`)} ${w}w`).join(', ')
 
 // IELTS Academic, highest overall first, then most recent
 const ielts = [

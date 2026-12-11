@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section class="relative overflow-hidden pb-16 pt-12 md:pb-[72px] md:pt-[72px]">
       <div
         class="pointer-events-none absolute -right-[180px] -top-[260px] h-[760px] w-[760px] rounded-full bg-[radial-gradient(circle,rgba(244,182,63,.24)_0%,rgba(244,182,63,.05)_55%,rgba(244,182,63,0)_72%)]"
@@ -29,7 +29,7 @@
           <div class="flex flex-wrap items-center gap-3">
             <a
               :href="contact.line"
-              class="inline-flex h-14 items-center whitespace-nowrap rounded-full bg-[#06C755] px-7 text-[17px] font-medium text-white shadow-[0_10px_26px_rgba(6,199,85,.28)] transition-colors hover:bg-[#05A948] md:text-lg"
+              class="inline-flex h-14 items-center whitespace-nowrap rounded-full bg-[#06803A] px-7 text-[17px] font-medium text-white shadow-[0_10px_26px_rgba(6,128,58,.28)] transition-colors hover:bg-[#056A30] md:text-lg"
               rel="noopener"
               target="_blank"
               >เพิ่มเพื่อน {{ contact.lineName }}</a
@@ -60,7 +60,7 @@
             <div class="mb-1 text-lg font-medium">{{ contact.lineName }}</div>
             <a
               :href="contact.line"
-              class="font-condensed text-[15px] font-semibold tracking-[.04em] text-[#7A706B] transition-colors hover:text-[#06C755]"
+              class="font-condensed text-[15px] font-semibold tracking-[.04em] text-[#7A706B] transition-colors hover:text-[#06803A]"
               rel="noopener"
               target="_blank"
               >{{ lineShort }}</a
@@ -160,7 +160,7 @@
                   <div
                     class="absolute -bottom-[42px] left-1/2 grid h-[84px] w-[84px] -translate-x-1/2 place-items-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_16px_rgba(0,0,0,.12)]"
                   >
-                    <BrandLogo class="!h-auto !w-[74px]" />
+                    <BrandLogo class="!h-auto !w-[74px]" sizes="74px" />
                   </div>
                 </div>
                 <div class="px-[22px] pt-14 text-center">
@@ -169,14 +169,14 @@
                     โรงเรียนสอนภาษาไบรท์ตัน · พะเยา
                   </div>
                   <button
-                    class="block w-full rounded-xl bg-[#06C755] p-3.5 text-base font-medium text-white"
+                    class="block w-full rounded-xl bg-[#06803A] p-3.5 text-base font-medium text-white"
                     type="button"
                     data-demo="add-friend"
                     @click="go(1)"
                   >
                     เพิ่มเพื่อน
                   </button>
-                  <div class="mt-3.5 text-[12.5px] leading-[1.6] text-[#9C918A]">
+                  <div class="mt-3.5 text-[12.5px] leading-[1.6] text-[#6B625C]">
                     สแกน QR Code หรือกดลิงก์<br />{{ lineShort }}
                   </div>
                 </div>
@@ -241,7 +241,7 @@
                         <div
                           class="rounded-full bg-white px-5 py-2.5 shadow-[0_3px_0_rgba(27,37,89,.08)]"
                         >
-                          <BrandLogo class="!h-auto !w-[150px]" />
+                          <BrandLogo class="!h-auto !w-[150px]" sizes="150px" />
                         </div>
                       </div>
                       <div class="absolute -bottom-6 -left-3 -right-3 flex items-end">
@@ -329,7 +329,7 @@
                           ‹ กลับ
                         </button>
                         <div class="rounded-full bg-white px-3 py-1.5">
-                          <BrandLogo class="!h-auto !w-[96px]" />
+                          <BrandLogo class="!h-auto !w-[96px]" sizes="96px" />
                         </div>
                       </div>
                       <div class="relative mt-4 flex items-center gap-3">
@@ -911,7 +911,7 @@
         </BentoCard>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

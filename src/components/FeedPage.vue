@@ -59,7 +59,7 @@ export default {
 <style scoped>
 /* A page's first section leaves room for the nav above it. Fed in below another page it
    follows that page's own bottom spacing instead, like any section after another. */
-.feed-page :deep(main > :first-child) {
+.feed-page :deep(.page > :first-child) {
   padding-top: 0;
 }
 </style>
