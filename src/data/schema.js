@@ -100,17 +100,23 @@ export function programSchema(p) {
       }))
     }
   ]
+  // weeks that have already ended are left out, so search engines aren't shown past
+  // events; at build time that means "ended before the build ran"
+  const now = Date.now()
   for (const week of p.camp?.weeks ?? []) {
+    const endDate = `${week.end}T${p.camp.closes}:00+07:00`
+    if (Date.parse(endDate) <= now) continue
     graph.push({
       '@type': 'Event',
       name: `Kindy Fun Camp ${week.name}`,
       description: week.text,
       startDate: `${week.start}T${p.camp.opens}:00+07:00`,
-      endDate: `${week.end}T${p.camp.closes}:00+07:00`,
+      endDate,
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       location: { '@type': 'Place', name: school.name, address: school.address },
       organizer: { '@id': SCHOOL_ID },
+      performer: { '@type': 'PerformingGroup', name: 'Brighton Language Academy Teachers' },
       image: school.image,
       url: `${SITE_URL}${p.path}`,
       offers: {
@@ -118,7 +124,9 @@ export function programSchema(p) {
         price: p.camp.price,
         priceCurrency: 'THB',
         availability: 'https://schema.org/InStock',
-        url: `${SITE_URL}/contact`
+        url: `${SITE_URL}/contact`,
+        // the day bookings opened (camp.bookingOpens, YYYY-MM-DD), from midnight Thai time
+        ...(p.camp.bookingOpens && { validFrom: `${p.camp.bookingOpens}T00:00:00+07:00` })
       }
     })
   }
