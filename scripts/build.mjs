@@ -69,9 +69,32 @@ const fontPreloads = PRELOAD_FONTS.map((pattern) => {
   return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin>`
 }).join('\n')
 
+// Text in a fallback font wraps differently from Kanit (on Android and Linux, Thai
+// fallbacks are wider), so a page painted before its fonts arrive moves when they do:
+// the hero's title loses a line and the photo below it jumps up. The page stays invisible
+// until its fonts are in (they are small, and the first two are preloaded), so the first
+// frame anyone sees is the final layout; the timer shows it anyway if a font stalls.
+// Laying the page out first starts every font its text needs, so fonts.ready waits for them.
+const FONT_GATE = `<style>.fonts-wait #app{visibility:hidden}</style>
+<script>
+(function () {
+  if (!document.fonts) return
+  var root = document.documentElement
+  function show() {
+    root.classList.remove('fonts-wait')
+  }
+  root.classList.add('fonts-wait')
+  setTimeout(show, 1000)
+  document.addEventListener('DOMContentLoaded', function () {
+    void document.body.offsetHeight
+    document.fonts.ready.then(show)
+  })
+})()
+</script>`
+
 const template = fs
   .readFileSync(path.join(outDir, 'index.html'), 'utf8')
-  .replace('</head>', `${fontPreloads}\n</head>`)
+  .replace('</head>', `${fontPreloads}\n${FONT_GATE}\n</head>`)
 if (!template.includes('<div id="app"></div>')) throw new Error('index.html has no empty #app')
 
 // The script that takes the pre-rendered page over (it changes nothing on screen) starts
