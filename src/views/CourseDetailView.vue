@@ -1,7 +1,7 @@
 <template>
   <!-- keyed by course: moving from one course straight to another reuses this page, so
        without a key its scroll-in animations (v-reveal, count-ups) would not play again -->
-  <main v-if="course" :key="course.slug">
+  <div v-if="course" :key="course.slug" class="page">
     <section class="wrap pb-12 pt-8 md:pb-16 md:pt-10">
       <div class="mb-7 text-sm text-muted md:mb-9">
         <router-link class="hover:text-brand" to="/courses">หลักสูตร</router-link>
@@ -30,7 +30,7 @@
             :src="course.photo"
             class="h-[260px] rounded-3xl md:h-[380px] md:rounded-[28px]"
             priority
-            sizes="(min-width: 1024px) 45vw, 100vw"
+            sizes="(min-width: 1280px) 530px, (min-width: 1024px) calc(48vw - 80px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)"
           />
           <div
             class="absolute -right-2 -top-3 h-14 w-14 rounded-lg bg-brand md:-right-4 md:-top-4 md:h-[72px] md:w-[72px]"
@@ -230,7 +230,7 @@
         </router-link>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

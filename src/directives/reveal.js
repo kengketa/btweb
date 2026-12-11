@@ -63,9 +63,29 @@ function onIntersect(entries) {
   }
 }
 
-function inViewport(el) {
-  const r = el.getBoundingClientRect()
-  return r.bottom > 0 && r.top < window.innerHeight && r.width > 0
+function inViewport(rect) {
+  return rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0
+}
+
+// Taking over the pre-rendered page, every v-reveal asks which of its elements are on
+// screen. Measuring one element and then hiding it, element by element, makes the browser
+// redo the page's layout for each measurement. So the questions wait until the whole app
+// has mounted, then every element is measured at once, before anything is hidden.
+let pending = null
+
+function whenMeasured(targets, done) {
+  if (!pending) {
+    pending = []
+    queueMicrotask(() => {
+      const batch = pending
+      pending = null
+      const rects = new Map(
+        batch.flatMap(([els]) => els.map((t) => [t, t.getBoundingClientRect()]))
+      )
+      for (const [els, cb] of batch) cb((t) => inViewport(rects.get(t)), els)
+    })
+  }
+  pending.push([targets, done])
 }
 
 function hide(el) {
@@ -121,34 +141,37 @@ export default {
   mounted(el, binding) {
     if (!el._reveal) return
     const { delay, stagger, mode } = options(binding)
-    const { hydrating } = el._reveal
-    const io = getObserver()
     const watched = []
+    el._reveal.watched = watched
     const watch = (target, reveal) => {
       records.set(target, { group: el, el: target, reveal })
-      io.observe(target)
+      getObserver().observe(target)
       watched.push(target)
     }
-    // on screen while hydrating: already seen, leave it be
-    const skip = (target) => hydrating && inViewport(target)
 
-    if (mode === 'self') {
-      if (skip(el)) return
-      hide(el)
-      watch(el, () => show(el, delay))
-    } else if (mode === 'together') {
-      if (skip(el)) return
-      const children = [...el.children]
-      children.forEach(hide)
-      watch(el, () => children.forEach((child, i) => show(child, delay + step(i, stagger))))
-    } else {
-      for (const child of el.children) {
-        if (skip(child)) continue
-        hide(child)
-        watch(child, (i) => show(child, delay + step(i, stagger)))
+    // `onScreen(target)`: on screen while hydrating, so already seen: leave it be
+    const start = (onScreen) => {
+      if (el._reveal?.watched !== watched) return // unmounted (or remounted) meanwhile
+      if (mode === 'self') {
+        if (onScreen(el)) return
+        hide(el)
+        watch(el, () => show(el, delay))
+      } else if (mode === 'together') {
+        if (onScreen(el)) return
+        const children = [...el.children]
+        children.forEach(hide)
+        watch(el, () => children.forEach((child, i) => show(child, delay + step(i, stagger))))
+      } else {
+        for (const child of el.children) {
+          if (onScreen(child)) continue
+          hide(child)
+          watch(child, (i) => show(child, delay + step(i, stagger)))
+        }
       }
     }
-    el._reveal.watched = watched
+
+    if (el._reveal.hydrating) whenMeasured(mode === 'children' ? [...el.children] : [el], start)
+    else start(() => false)
   },
 
   unmounted(el) {

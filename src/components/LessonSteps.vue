@@ -12,7 +12,11 @@
       class="absolute left-[29px] w-0.5 rounded-full bg-sun/30"
     ></span>
     <span
-      :style="{ top: `${line.top}px`, height: `${line.fill}px` }"
+      :style="{
+        top: `${line.top}px`,
+        height: `${line.length}px`,
+        scale: `1 ${line.length ? line.fill / line.length : 0}`
+      }"
       aria-hidden="true"
       class="fill-line absolute left-[29px] w-0.5 rounded-full bg-sun"
     ></span>
@@ -203,13 +207,15 @@ export default {
 
 <style scoped>
 .glide {
+  /* only the slide is animated (the browser runs it off the main thread); the height,
+     which differs a little from step to step, just follows */
   transition:
     transform 0.55s cubic-bezier(0.34, 1.3, 0.64, 1),
-    height 0.4s cubic-bezier(0.19, 1, 0.22, 1),
     opacity 0.3s;
 }
 .fill-line {
-  transition: height 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+  transform-origin: top;
+  transition: scale 0.6s cubic-bezier(0.19, 1, 0.22, 1);
 }
 .timer {
   width: 100%;

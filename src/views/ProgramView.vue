@@ -1,7 +1,7 @@
 <template>
   <!-- keyed by program: /teachers, /camp, /ef and /mep share this page, so without a key
        moving between them would keep the old elements and skip their scroll-in animations -->
-  <main :key="slug">
+  <div :key="slug" class="page">
     <section class="wrap pb-12 pt-12 md:pb-16 md:pt-[88px]">
       <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div class="flex flex-col gap-3 md:gap-5">
@@ -31,7 +31,7 @@
             :src="program.photo || photoFor(program.photoKeyword, photoIndex)"
             class="h-[260px] rounded-3xl md:h-[400px] md:rounded-[28px]"
             priority
-            sizes="(min-width: 1024px) 45vw, 100vw"
+            sizes="(min-width: 1280px) 530px, (min-width: 1024px) calc(48vw - 80px), (min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)"
           />
           <div
             class="absolute -right-2 -top-3 h-14 w-14 rounded-lg bg-sun md:-right-4 md:-top-4 md:h-[72px] md:w-[72px]"
@@ -220,7 +220,7 @@
         </router-link>
       </BentoCard>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

@@ -64,7 +64,11 @@
           >
             <span
               :class="barTone(i)"
-              :style="{ height: grown ? `${height(i)}%` : '0%', '--d': `${i * 60}ms` }"
+              :style="{
+                height: `${height(i)}%`,
+                scale: grown ? null : '1 0',
+                '--d': `${i * 60}ms`
+              }"
               class="bar relative w-full rounded-lg sm:rounded-xl"
             ></span>
           </button>
@@ -354,10 +358,13 @@ export default {
 
 <style scoped>
 .bar {
+  /* the bars grow up from the floor: scaled rather than resized, so the browser can run
+     it off the main thread */
+  transform-origin: bottom;
   transition:
     background-color 0.35s,
     box-shadow 0.35s,
-    height 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) var(--d);
+    scale 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) var(--d);
 }
 /* the climber glides to the next step while its body hops up and down */
 .climber {

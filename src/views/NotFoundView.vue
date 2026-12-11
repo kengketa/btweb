@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section class="wrap pb-6 pt-10 md:pb-8 md:pt-16">
       <SectionHead
         :level="1"
@@ -28,7 +28,7 @@
         tone="white"
       />
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

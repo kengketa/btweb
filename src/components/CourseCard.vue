@@ -86,7 +86,7 @@
     <p class="mt-1 text-[15px] leading-[1.65] text-muted">{{ course.short }}</p>
 
     <div class="mb-6 mt-5 flex items-center justify-between gap-4">
-      <!-- the points come in one by one, each tick popping and drawing as its row lands -->
+      <!-- the points come in one by one, each tick popping in as its row lands -->
       <ul class="in-cascade flex min-w-0 flex-col gap-2" style="--in-delay: 450ms">
         <li
           v-for="([point], i) in course.points.slice(0, 3)"
@@ -96,7 +96,7 @@
         >
           <BentoIcon
             :style="{ '--in-delay': `${450 + i * 110}ms` }"
-            class="in-pop tick-draw h-[18px] w-[18px] flex-none text-brand"
+            class="in-pop h-[18px] w-[18px] flex-none text-brand"
             name="checkCircle"
           />
           {{ point }}

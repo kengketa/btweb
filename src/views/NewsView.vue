@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section
       class="wrap flex flex-col justify-between gap-6 pb-6 pt-10 md:pb-8 md:pt-16 lg:flex-row lg:items-end lg:gap-10"
     >
@@ -68,11 +68,19 @@
           :tone="i === 0 ? 'white' : 'sun'"
         >
           <div class="flex flex-1 flex-col gap-5">
+            <!-- the newest post's photo is the page's LCP. The second sits beside it only
+                 on wider screens (below the fold on phones), so it loads lazily.
+                 sizes: the card's width less its padding -->
             <PhotoBox
               :alt="n.title"
+              :priority="i === 0"
               :src="n.images[0]"
+              :sizes="
+                i === 0
+                  ? '(min-width: 1280px) 610px, (min-width: 1024px) calc(58vw - 140px), (min-width: 768px) calc(50vw - 116px), calc(100vw - 74px)'
+                  : '(min-width: 1280px) 420px, (min-width: 1024px) calc(42vw - 110px), (min-width: 768px) calc(50vw - 116px), calc(100vw - 74px)'
+              "
               class="in-zoom h-[220px] rounded-[20px] md:h-[300px] md:rounded-[24px]"
-              sizes="(min-width: 1024px) 700px, (min-width: 768px) 50vw, 100vw"
             />
             <div class="flex items-center gap-3 text-sm">
               <span
@@ -105,13 +113,21 @@
         v-reveal="{ stagger: 70 }"
         class="wrap grid grid-cols-1 gap-3 pb-10 sm:grid-cols-2 md:gap-5 lg:grid-cols-3"
       >
-        <BentoCard v-for="n in rest" :key="n.id" :href="n.url">
+        <!-- cards a screen or more below aren't laid out, nor their photos fetched, until
+             the reader scrolls near them (content-visibility), so they don't compete with
+             the top of the page; the reserved height is about a phone-width card's -->
+        <BentoCard
+          v-for="n in rest"
+          :key="n.id"
+          class="[contain-intrinsic-size:auto_348px] [content-visibility:auto]"
+          :href="n.url"
+        >
           <div class="flex flex-1 flex-col gap-4">
             <PhotoBox
               :alt="n.title"
               :src="n.images[0]"
               class="in-zoom h-[200px] rounded-[20px]"
-              sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+              sizes="(min-width: 1280px) 310px, (min-width: 1024px) calc(33vw - 115px), (min-width: 768px) calc(50vw - 116px), (min-width: 640px) calc(50vw - 64px), calc(100vw - 74px)"
             />
             <div class="flex gap-2.5 text-[13px]">
               <b class="text-brand">{{ n.category }}</b
@@ -133,7 +149,7 @@
         </a>
       </div>
     </template>
-  </main>
+  </div>
 </template>
 
 <script>
@@ -160,7 +176,7 @@ export default {
         }
       ]
     })
-    const { posts, loaded } = useFeed()
+    const { posts, loaded } = useFeed({ all: true })
     return { posts, loaded }
   },
   data() {

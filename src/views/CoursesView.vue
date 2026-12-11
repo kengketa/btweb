@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <div class="page">
     <section class="wrap pb-6 pt-10 md:pb-10 md:pt-16">
       <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-10">
         <SectionHead
@@ -41,17 +41,21 @@
         v-for="(c, i) in filtered"
         :key="c.slug"
         :class="filtered.length === 1 ? 'md:col-span-2 lg:col-span-12' : spans[i % 4]"
+        :level="2"
         :sub="c.sub"
         :tag="c.curriculum"
         :title="c.name"
         :to="`/courses/${c.slug}`"
       >
         <div class="flex flex-1 flex-col gap-5">
+          <!-- the first card's photo is in the first screen: it's the page's LCP -->
           <PhotoBox
             :alt="c.name"
+            :eager="i === 1"
+            :priority="i === 0"
             :src="c.photo"
             class="in-zoom h-[180px] rounded-[20px] md:h-[220px] md:rounded-[24px]"
-            sizes="(min-width: 1024px) 700px, (min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 610px, (min-width: 1024px) calc(58vw - 140px), (min-width: 768px) calc(50vw - 116px), calc(100vw - 74px)"
           />
           <div
             class="flex flex-1 flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5"
@@ -81,6 +85,7 @@
       class="wrap grid grid-cols-1 gap-3 pb-16 md:gap-5 md:pb-[104px] lg:grid-cols-12"
     >
       <BentoCard
+        :level="2"
         class="lg:col-span-7"
         icon="target"
         sub="ให้ teacher ช่วยประเมิน — วัดระดับภาษาฟรี ไม่มีค่าใช้จ่าย"
@@ -104,6 +109,7 @@
         </div>
       </BentoCard>
       <BentoCard
+        :level="2"
         class="lg:col-span-5"
         icon="sparkle"
         sub="นอกจากคลาสประจำ เรายังมีโครงการและบริการอื่นๆ"
@@ -137,7 +143,7 @@
         </template>
       </BentoCard>
     </section>
-  </main>
+  </div>
 </template>
 
 <script>

@@ -166,16 +166,6 @@ export default {
     box-shadow: 0 0 0 9px rgb(190 30 45 / 0);
   }
 }
-/* the tick draws itself in */
-.tick path {
-  stroke-dasharray: 24;
-  animation: draw 0.4s 0.05s ease-out backwards;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-}
 .pop-enter-active {
   transition:
     opacity 0.2s ease,

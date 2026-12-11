@@ -5,16 +5,30 @@ import { computed, ref } from 'vue'
 const posts = ref([])
 const loaded = ref(false)
 let request = null
+// whether `posts` is the whole feed: a pre-rendered page may carry only the post it shows
+let whole = false
 
 const EMOJI = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f/gu
+
+// The build copies the feed's photos to /images/feed/ (scripts/feed-images.mjs) and records
+// each copy's srcset and size next to its src. PhotoBox looks them up here by src.
+const images = new Map()
+export const feedImage = (src) => images.get(src)
 
 function imagesOf(post) {
   const att = post.attachments?.data?.[0]
   if (!att) return []
-  if (att.subattachments?.data) {
-    return att.subattachments.data.map((s) => s.media?.image?.src).filter(Boolean)
-  }
-  return att.media?.image?.src ? [att.media.image.src] : []
+  const list = att.subattachments?.data
+    ? att.subattachments.data.map((s) => s.media?.image)
+    : [att.media?.image]
+  return list
+    .filter((image) => image?.src)
+    .map((image) => {
+      if (image.srcset) {
+        images.set(image.src, { srcset: image.srcset, width: image.width, height: image.height })
+      }
+      return image.src
+    })
 }
 
 function categoryOf(text) {
@@ -53,28 +67,47 @@ function setPosts(data) {
 }
 
 // Build only (scripts/build.mjs): /news is pre-rendered with the posts in its HTML, so
-// search engines read the news without running JavaScript. The page also carries the
-// same feed as window.__BT_FEED__, so the browser's first render matches that HTML.
+// search engines read the news without running JavaScript, and a program page with the
+// feed photo it shows. The page also carries the same feed (see loadShippedFeed), so the
+// browser's first render matches that HTML; a program page's is just its one post
+// (`partial`), and the whole feed is only fetched if a page that lists it opens.
 export function primeFeed(data) {
   setPosts(data)
   loaded.value = true
+  whole = !data?.partial
 }
 
 export function resetFeed() {
+  images.clear()
   posts.value = []
   loaded.value = false
   request = null
+  whole = false
 }
 
-export function loadFeed() {
+// The feed a pre-rendered page ships with (see feedTag in scripts/build.mjs): inline
+// JSON, or on /news a link to it. The app waits for it before taking the page over
+// (src/main.js), so its first render matches the HTML.
+export function loadShippedFeed() {
+  const shipped = document.getElementById('bt-feed')
+  if (!shipped || request) return Promise.resolve()
+  const data = shipped.dataset.src
+    ? fetch(shipped.dataset.src).then((r) => (r.ok ? r.json() : Promise.reject()))
+    : Promise.resolve().then(() => JSON.parse(shipped.textContent))
+  // if it can't be had, the page loads the feed as one opened in the app would
+  request = data.then(primeFeed, () => {
+    request = null
+  })
+  return request
+}
+
+// `all`: the page lists the whole feed (news), not just a photo from it
+export function loadFeed({ all = false } = {}) {
   // other pre-rendered pages ship without the feed, matching the browser's first
   // render before its fetch returns
   if (import.meta.env.SSR) return Promise.resolve()
-  if (!request && window.__BT_FEED__) {
-    primeFeed(window.__BT_FEED__)
-    request = Promise.resolve()
-  }
-  if (!request) {
+  if (!request || (all && !whole)) {
+    whole = true
     request = fetch('/api/facebook-feed.json')
       .then((r) => (r.ok ? r.json() : { posts: [] }))
       .then(setPosts)
@@ -86,8 +119,8 @@ export function loadFeed() {
   return request
 }
 
-export function useFeed() {
-  loadFeed()
+export function useFeed({ all = false } = {}) {
+  loadFeed({ all })
   // timetables and promos are graphics, not classroom photos
   const photoPosts = computed(() =>
     posts.value.filter((p) => !['ประกาศ', 'คอร์สเรียน'].includes(p.category))
@@ -95,7 +128,8 @@ export function useFeed() {
   const photos = computed(() => [...new Set(photoPosts.value.flatMap((p) => p.images))])
   const photoFor = (keyword, fallbackIndex = 0) => {
     const match = keyword && photoPosts.value.find((p) => p.message.includes(keyword))
-    return match ? match.images[0] : photos.value[fallbackIndex]
+    // the remainder keeps a page that carries only its own photo (see primeFeed) on it
+    return match ? match.images[0] : photos.value[fallbackIndex % photos.value.length]
   }
   return { posts, loaded, photos, photoFor }
 }

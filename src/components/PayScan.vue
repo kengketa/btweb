@@ -129,15 +129,6 @@ export default {
 .paid-enter-from > span {
   transform: scale(0.3);
 }
-.tick path {
-  stroke-dasharray: 24;
-  animation: draw 0.4s 0.2s ease-out backwards;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-}
 .status-enter-active,
 .status-leave-active {
   transition:

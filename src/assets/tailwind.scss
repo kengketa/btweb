@@ -241,7 +241,7 @@
   }
 }
 /* Stars stamped onto a card one after another: each drops in big and tilted, slams down
-   past its size with a golden flash, and settles. Give each star --i: 0, 1, 2…
+   past its size, and settles. Give each star --i: 0, 1, 2…
      .stamp-load   plays as the page loads (for the hero, which is on screen from the start)
      .stamp        plays as its card arrives with v-reveal */
 @keyframes stamp {
@@ -254,7 +254,6 @@
     opacity: 1;
     scale: 0.82;
     rotate: 6deg;
-    filter: drop-shadow(0 0 5px rgb(244 182 63 / 0.9));
   }
   72% {
     scale: 1.12;
@@ -263,7 +262,6 @@
   100% {
     scale: 1;
     rotate: 0deg;
-    filter: none;
   }
 }
 .stamp-load > * {
@@ -279,25 +277,12 @@
   animation: reveal-pop 0.5s cubic-bezier(0.25, 0.8, 0.3, 1)
     calc(var(--pop-delay, 500ms) + var(--i, 0) * 90ms) backwards;
 }
-/* a tick icon that pops (.in-pop) and then draws its tick: add .tick-draw */
-[data-reveal-state='in'] .tick-draw path {
-  stroke-dasharray: 24;
-  animation: tick-draw 0.35s ease-out
-    calc(var(--reveal-delay, 0ms) + var(--in-delay, 250ms) + 200ms) backwards;
-}
-/* a tick inside a list item that is revealing: its circle pops, then the tick draws */
-@keyframes tick-draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-}
+/* a tick inside a list item that is revealing: its circle pops in. (Ticks used to draw
+   themselves too, but a stroke can't be animated off the main thread; the pop is
+   transform and opacity only.) */
 [data-reveal-state='in'] .tick-pop {
   animation: reveal-pop 0.5s cubic-bezier(0.25, 0.8, 0.3, 1) calc(var(--reveal-delay, 0ms) + 100ms)
     backwards;
-}
-[data-reveal-state='in'] .tick-pop path {
-  stroke-dasharray: 24;
-  animation: tick-draw 0.35s ease-out calc(var(--reveal-delay, 0ms) + 280ms) backwards;
 }
 [data-reveal='wipe'][data-reveal-state='in'] {
   animation-duration: 0.95s;
@@ -331,7 +316,6 @@
   .marker-intro,
   .rise,
   .tick-pop,
-  .tick-pop path,
   .card-icon,
   .card-tag,
   .in-pop,
@@ -339,7 +323,6 @@
   .in-stagger > *,
   .in-cascade > *,
   .in-bar,
-  .tick-draw path,
   .stamp-load > *,
   .stamp > *,
   .pop-load > *,
@@ -354,8 +337,9 @@
 
 /* every page ends close above the footer: the footer is one more bento grid, so the gap
    reads like the space between cards rather than the end of the page. Pages give their
-   last section a big bottom padding; this trims it in one place. */
-main > :last-child {
+   last section a big bottom padding; this trims it in one place. (.page is each view's
+   root, inside the layout's one <main>; see App.vue.) */
+.page > :last-child {
   padding-bottom: 1.5rem;
   @media (min-width: 768px) {
     padding-bottom: 2rem;
