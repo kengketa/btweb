@@ -26,6 +26,18 @@
       </div>
     </section>
 
+    <!-- the Christmas 2026 photos (issue #49): delete this section when the season is over.
+         Kept short, so the first post's headline stays on a phone's first screen (its LCP). -->
+    <section class="wrap pb-3 md:pb-5">
+      <router-link
+        class="lift flex items-center justify-between gap-3 rounded-[20px] bg-sun px-5 py-3 leading-snug md:rounded-3xl md:px-8 md:py-5 md:text-xl"
+        to="/christmas-2026"
+      >
+        <b>โหลดรูปงาน Christmas 2026 ฟรี</b>
+        <span class="flex-none font-semibold">ดูรูป →</span>
+      </router-link>
+    </section>
+
     <!-- loading: the same 7/5 + 4/4/4 shape the posts will take -->
     <section
       v-if="!loaded"

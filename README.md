@@ -70,3 +70,16 @@ npm run build
 ```sh
 npm run lint
 ```
+
+## Christmas 2026 photos (`/christmas-2026`)
+
+The photos are on Cloudflare R2 (`https://photos.brightonedu.com/christmas-2026`), listed in
+`src/data/christmas2026.json`. They show children: never commit them to this public repo.
+
+### Removing a photo when someone asks
+
+The request names it as `<slug>/<id>`; `folder` in the JSON is where that slug's files are.
+
+1. In R2, delete `<folder>/<id>.jpg` and `<folder>/thumb/<id>.webp` (and `<folder>/og/<id>.jpg`, if it was uploaded).
+2. Remove it from `src/data/christmas2026.json`. If it is a `cover` or the `hero`, choose another photo, then make and upload the covers again: `node scripts/christmas-covers.mjs <photo dir>` writes `<photo dir>/covers/`. Deploy.
+3. Purge those addresses from the Cloudflare cache, including `<folder>/<id>.jpg?for=www.brightonedu.com` and `?for=v2.brightonedu.com` (the copies the save button uses).

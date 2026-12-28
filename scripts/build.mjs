@@ -52,6 +52,7 @@ const {
   programs,
   studentsLabel,
   pagePaths,
+  christmasPaths,
   SITE_URL
 } = await import(
   pathToFileURL(path.join(ssrDir, 'entry-server.js')).href
@@ -230,11 +231,27 @@ function feedFor(url, html) {
   return feed
 }
 
-async function renderPage(url, file) {
+// index.html carries the site's own link preview (og:* and twitter:*). A page that sets one
+// of those itself replaces the site's, since Facebook would otherwise use the first it meets.
+function withoutTagsOf(headTags, html) {
+  const own = [...headTags.matchAll(/<meta property="((?:og|twitter):[^"]+)"/g)].map((m) => m[1])
+  return own.reduce(
+    (page, name) => page.replace(new RegExp(`\\s*<meta content="[^"]*" property="${name}" />`), ''),
+    html
+  )
+}
+
+// `album`: the Christmas photo pages. Their address says which photo is open (?photo=…), and
+// Facebook sends people to a page's og:url / canonical, which would drop it. These pages are
+// noindex, so they go without either.
+async function renderPage(url, file, { album = false } = {}) {
   const withFeed = feed && FEED_PAGES.has(url)
   if (withFeed) primeFeed(feed)
   try {
-    const { html, headTags, modules, path: rendered } = await render(url)
+    const { html, headTags: allTags, modules, path: rendered } = await render(url)
+    const headTags = album
+      ? allTags.replace(/<meta property="og:url"[^>]*>|<link rel="canonical"[^>]*>/g, '')
+      : allTags
     if (rendered !== url) throw new Error(`${url} redirected to ${rendered} while pre-rendering`)
     // The data the page was rendered from, for the app to start from (loadShippedFeed in
     // src/composables/useFeed.js): JSON the browser doesn't run, at the end of the page so
@@ -246,7 +263,7 @@ async function renderPage(url, file) {
         ? `<script type="application/json" id="bt-feed" data-src="${FEED_URL}?v=${feedVersion}"></script>\n`
         : `<script type="application/json" id="bt-feed">${inlineJson(feedFor(url, html))}</script>\n`
     const { style, script } = pageAssets(modules)
-    const page = template
+    const page = withoutTagsOf(headTags, template)
       .replace(STYLESHEET, () => style)
       .replace(ENTRY_SCRIPT, '')
       .replace('</head>', () => `${headTags}\n${script}\n</head>`)
@@ -260,6 +277,33 @@ async function renderPage(url, file) {
 }
 
 for (const url of pagePaths) await renderPage(url, path.join(outDir, url, 'index.html'))
+
+// The Christmas 2026 photo pages: noindex, so not in pagePaths (sitemap.xml, llms.txt)
+for (const url of christmasPaths)
+  await renderPage(url, path.join(outDir, url, 'index.html'), { album: true })
+
+// /christmas, the short address: a static redirect, with the album's link preview
+const [albumUrl] = christmasPaths
+const albumPreview = fs
+  .readFileSync(path.join(outDir, albumUrl, 'index.html'), 'utf8')
+  .match(/<title>.*?<\/title>|<meta property="(?:og|twitter):[^>]*>/g)
+fs.mkdirSync(path.join(outDir, 'christmas'), { recursive: true })
+fs.writeFileSync(
+  path.join(outDir, 'christmas/index.html'),
+  `<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, noimageindex">
+<meta http-equiv="refresh" content="0; url=${albumUrl}">
+<link rel="canonical" href="${SITE_URL}${albumUrl}">
+${albumPreview.join('\n')}
+</head>
+<body><a href="${albumUrl}">ดูรูป Christmas Wonder Park 2026</a></body>
+</html>
+`
+)
 
 // 404.html: the not-found page, for nginx to serve (with a 404 status) at any address
 // that has no file. Not in the sitemap.
@@ -331,4 +375,4 @@ ${programs.map((p) => `- [${p.label}](${link(p.path)}): ${p.card}. ${p.english.t
 )
 
 fs.rmSync(ssrDir, { recursive: true, force: true })
-console.log(`[build] ${pagePaths.length} pages pre-rendered into ${path.relative(root, outDir) || '.'}`)
+console.log(`[build] ${pagePaths.length + christmasPaths.length} pages pre-rendered into ${path.relative(root, outDir) || '.'}`)

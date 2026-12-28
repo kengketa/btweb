@@ -9,6 +9,7 @@ export { courses } from './data/courses'
 export { contact, team } from './data/site'
 export { programs } from './data/programs'
 export { studentsLabel } from './data/about'
+export { christmasPaths } from './data/christmas2026'
 export { pagePaths, SITE_URL } from './data/pages'
 export { primeFeed, resetFeed } from './composables/useFeed'
 

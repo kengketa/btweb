@@ -14,7 +14,17 @@ const PrivacyPolicyView = () => import('../views/PrivacyPolicyView.vue')
 const ProgramView = () => import('../views/ProgramView.vue')
 const HallOfFameView = () => import('../views/HallOfFameView.vue')
 const ResultsView = () => import('../views/ResultsView.vue')
+const ChristmasView = () => import('../views/ChristmasView.vue')
+const ChristmasSectionView = () => import('../views/ChristmasSectionView.vue')
 const NotFoundView = () => import('../views/NotFoundView.vue')
+
+// an unknown course or album shows the not-found page, keeping the address the visitor typed
+const notFound = (to) => ({
+  name: 'not-found',
+  params: { pathMatch: to.path.slice(1).split('/') },
+  query: to.query,
+  hash: to.hash
+})
 
 const routes = [
   {
@@ -36,16 +46,7 @@ const routes = [
     path: '/courses/:slug',
     name: 'course',
     component: CourseDetailView,
-    // an unknown course shows the not-found page, keeping the address the visitor typed
-    beforeEnter: (to) =>
-      courses.some((c) => c.slug === to.params.slug)
-        ? true
-        : {
-            name: 'not-found',
-            params: { pathMatch: to.path.slice(1).split('/') },
-            query: to.query,
-            hash: to.hash
-          }
+    beforeEnter: (to) => courses.some((c) => c.slug === to.params.slug) || notFound(to)
   },
   // /teachers, /camp, /ef, /mep: one view, content from src/data/programs.js
   ...programs.map((p) => ({
@@ -79,6 +80,24 @@ const routes = [
     name: 'privacy-policy',
     component: PrivacyPolicyView
   },
+  // the Christmas 2026 photos (issue #49). A single photo is ?photo=<id> on its album's page.
+  {
+    path: '/christmas-2026',
+    name: 'christmas',
+    component: ChristmasView
+  },
+  {
+    path: '/christmas-2026/:slug',
+    name: 'christmas-section',
+    component: ChristmasSectionView,
+    // the photo list is large, so it is only loaded when one of these pages opens
+    beforeEnter: async (to) => {
+      const { findSection } = await import('../data/christmas2026')
+      return findSection(to.params.slug) ? true : notFound(to)
+    }
+  },
+  // the short address; the build also writes it as a static redirect (scripts/build.mjs)
+  { path: '/christmas', redirect: '/christmas-2026' },
   // any other address: a "page not found" page at the same URL (the build also writes
   // it to 404.html for nginx), not a redirect home, which Google reports as a soft 404
   { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView }
@@ -117,6 +136,8 @@ function scrollBehavior(to, from, savedPosition) {
     keepScrollFor = null
     return false
   }
+  // opening, swiping or closing a photo over its album leaves the album where it was
+  if (to.path === from.path && to.query.photo !== from.query.photo) return false
   if (savedPosition) return savedPosition
   // a section: glide there within the page, jump straight there when arriving from
   // another page, and leave room for the sticky nav either way
