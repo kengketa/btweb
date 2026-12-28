@@ -16,7 +16,6 @@ export const ofKind = (kind) => sections.filter((s) => s.kind === kind)
 
 export const thumbUrl = (folder, id) => `${base}/${folder}/thumb/${id}.webp`
 export const photoUrl = (folder, id) => `${base}/${folder}/${id}.jpg`
-export const zipUrl = (folder) => `${base}/zip/brighton-christmas-2026-${folder}.zip`
 export const heroPhoto = {
   thumb: thumbUrl(hero.folder, hero.id),
   medium: `${base}/covers/hero-1200.webp`, // made with the covers

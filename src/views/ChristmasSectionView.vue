@@ -17,22 +17,15 @@
             {{ count }} รูป
           </p>
         </div>
-        <div class="flex gap-2.5">
-          <a
-            :href="zipUrl(section.folder)"
-            class="btn-primary h-[52px] flex-1 px-6 shadow-none"
-            @click="onZip"
-            >{{ words.all }}</a
-          >
-          <button
-            :aria-pressed="selecting"
-            class="btn-outline h-[52px] flex-1 px-6"
-            type="button"
-            @click="toggleSelecting"
-          >
-            {{ selecting ? 'ยกเลิก' : 'เลือกหลายรูป' }}
-          </button>
-        </div>
+        <button
+          :aria-pressed="selecting"
+          :class="selecting ? 'btn-outline' : 'btn-primary shadow-none'"
+          class="h-[52px] px-6"
+          type="button"
+          @click="toggleSelecting"
+        >
+          {{ selecting ? 'ยกเลิก' : 'เลือกหลายรูป' }}
+        </button>
       </div>
       <div
         v-if="needsBrowser"
@@ -169,8 +162,7 @@ import {
   photoKey,
   photoUrl,
   ROOT,
-  thumbUrl,
-  zipUrl
+  thumbUrl
 } from '@/data/christmas2026'
 import { bookingLink, SITE_URL } from '@/data/pages'
 import { chatPrefills } from '@/data/site'
@@ -178,9 +170,9 @@ import { facebookShareUrl, inAppBrowser } from '@/utils/savePhotos'
 
 const MAX_PICKED = 20
 const WORDS = {
-  class: { hash: '#classes', back: 'ดู Class อื่น', all: 'โหลดทั้ง Class' },
-  level: { hash: '#levels', back: 'ดู Level อื่น', all: 'โหลดทั้ง Level' },
-  other: { hash: '#others', back: 'ดูรูปอื่นๆ ในงาน', all: 'โหลดทั้งหมด' }
+  class: { hash: '#classes', back: 'ดู Class อื่น' },
+  level: { hash: '#levels', back: 'ดู Level อื่น' },
+  other: { hash: '#others', back: 'ดูรูปอื่นๆ ในงาน' }
 }
 
 // One class, contest level or other set of Christmas photos. ?photo=<id> opens that photo
@@ -255,7 +247,6 @@ export default {
     facebookShareUrl,
     photoKey,
     thumbUrl,
-    zipUrl,
     clearPicked() {
       this.picked = []
       this.full = false
@@ -287,11 +278,6 @@ export default {
           name: `brighton-christmas-2026-${slug}-${id}.jpg`
         }))
       )
-    },
-    onZip(event) {
-      if (!inAppBrowser()) return
-      event.preventDefault()
-      this.needsBrowser = true
     },
     async copyLink() {
       try {

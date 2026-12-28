@@ -81,6 +81,5 @@ The photos are on Cloudflare R2 (`https://photos.brightonedu.com/christmas-2026`
 The request names it as `<slug>/<id>`; `folder` in the JSON is where that slug's files are.
 
 1. In R2, delete `<folder>/<id>.jpg` and `<folder>/thumb/<id>.webp` (and `<folder>/og/<id>.jpg`, if it was uploaded).
-2. Take it out of the album's zip (`zip -d brighton-christmas-2026-<folder>.zip '*<id>.jpg'`) and upload the zip again.
-3. Remove it from `src/data/christmas2026.json`. If it is a `cover` or the `hero`, choose another photo, then make and upload the covers again: `node scripts/christmas-covers.mjs <photo dir>` writes `<photo dir>/covers/`. Deploy.
-4. Purge those addresses from the Cloudflare cache, including `<folder>/<id>.jpg?for=www.brightonedu.com` and `?for=v2.brightonedu.com` (the copies the save button uses).
+2. Remove it from `src/data/christmas2026.json`. If it is a `cover` or the `hero`, choose another photo, then make and upload the covers again: `node scripts/christmas-covers.mjs <photo dir>` writes `<photo dir>/covers/`. Deploy.
+3. Purge those addresses from the Cloudflare cache, including `<folder>/<id>.jpg?for=www.brightonedu.com` and `?for=v2.brightonedu.com` (the copies the save button uses).
