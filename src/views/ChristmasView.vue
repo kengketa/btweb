@@ -36,24 +36,27 @@
 
     <section id="classes" class="wrap pb-10 md:pb-16">
       <h2 class="mb-4 font-display text-[26px] font-bold md:mb-6 md:text-4xl">Class of 2026</h2>
-      <div class="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-5 md:gap-y-8">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
         <!-- on phones the ninth class fills its own row -->
         <router-link
           v-for="s in classes"
           :key="s.slug"
           :to="`${ROOT}/${s.slug}`"
-          class="lift group flex flex-col gap-2 rounded-[20px] last:col-span-2 md:last:col-span-1"
+          class="lift group flex flex-col rounded-[20px] bg-white p-2 md:rounded-[28px] md:p-3 last:col-span-2 md:last:col-span-1"
         >
           <img
             :alt="`การแสดงของ ${s.label}`"
             :src="thumbUrl(s.folder, s.cover)"
-            class="ph h-32 w-full rounded-[20px] object-cover group-last:h-[180px] md:h-[220px] md:rounded-3xl md:group-last:h-[220px] lg:h-[250px] lg:group-last:h-[250px]"
+            class="ph h-32 w-full rounded-[14px] object-cover group-last:h-[180px] md:h-[220px] md:rounded-[18px] md:group-last:h-[220px] lg:h-[250px] lg:group-last:h-[250px]"
             decoding="async"
             height="427"
             loading="lazy"
             width="640"
           />
-          <b class="px-1 text-lg md:text-xl">{{ s.label.replace('Class ', '') }}</b>
+          <b
+            class="px-2 pb-1.5 pt-2.5 text-lg leading-[1.4] md:px-3 md:pb-2 md:pt-3.5 md:text-xl"
+            >{{ s.label.replace('Class ', '') }}</b
+          >
         </router-link>
       </div>
     </section>
@@ -90,23 +93,23 @@
 
     <section id="others" class="wrap pb-6 pt-9 md:pt-16">
       <h2 class="mb-4 font-display text-[26px] font-bold md:mb-6 md:text-4xl">รูปอื่นๆ ในงาน</h2>
-      <div class="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-3 md:gap-5">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
         <router-link
           v-for="s in others"
           :key="s.slug"
           :to="`${ROOT}/${s.slug}`"
-          class="lift flex flex-col gap-2 rounded-[20px]"
+          class="lift flex flex-col rounded-[20px] bg-white p-2 md:rounded-[28px] md:p-3"
         >
           <img
             :alt="s.label"
             :src="thumbUrl(s.folder, s.cover)"
-            class="ph h-32 w-full rounded-[20px] object-cover md:h-[220px] md:rounded-3xl lg:h-[250px]"
+            class="ph h-32 w-full rounded-[14px] object-cover md:h-[220px] md:rounded-[18px] lg:h-[250px]"
             decoding="async"
             height="427"
             loading="lazy"
             width="640"
           />
-          <span class="flex flex-col px-1 leading-[1.4]">
+          <span class="flex flex-col px-2 pb-1.5 pt-2.5 leading-[1.4] md:px-3 md:pb-2 md:pt-3.5">
             <b class="text-lg md:text-xl">{{ s.label }}</b>
             <span class="text-sm text-muted">{{ s.photos.length }} รูป</span>
           </span>
