@@ -38,7 +38,8 @@ const CROP = {
   'level-4': 50,
   'level-5': 60,
   'level-6': 40,
-  schools: 60
+  schools: 60,
+  speakers: 0
 }
 
 const text = (s) => {

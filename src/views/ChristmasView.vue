@@ -94,11 +94,12 @@
     <section id="others" class="wrap pb-6 pt-9 md:pt-16">
       <h2 class="mb-4 font-display text-[26px] font-bold md:mb-6 md:text-4xl">รูปอื่นๆ ในงาน</h2>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+        <!-- on phones the third album fills its own row -->
         <router-link
           v-for="s in others"
           :key="s.slug"
           :to="`${ROOT}/${s.slug}`"
-          class="lift flex flex-col rounded-[20px] bg-white p-2 md:rounded-[28px] md:p-3"
+          class="lift flex flex-col rounded-[20px] bg-white p-2 [&:nth-child(3)]:col-span-2 md:[&:nth-child(3)]:col-span-1 md:rounded-[28px] md:p-3"
         >
           <img
             :alt="s.label"
@@ -115,15 +116,17 @@
           </span>
         </router-link>
         <div
-          class="col-span-2 flex flex-col gap-2.5 rounded-[28px] bg-brand px-6 py-[26px] text-white md:col-span-1"
+          class="col-span-2 flex flex-col gap-4 rounded-[28px] bg-brand px-6 py-[26px] text-white md:col-span-3 md:flex-row md:items-center md:justify-between md:px-9"
         >
-          <h2 class="font-display text-2xl font-bold leading-[1.35]">
-            ปีหน้าชวนลูกขึ้นเวทีด้วยกัน
-          </h2>
-          <p>เริ่มจากวัดระดับภาษาฟรี แล้ว teacher จะแนะนำ Class ที่เหมาะกับลูก</p>
+          <div class="flex flex-col gap-2.5 md:gap-1">
+            <h2 class="font-display text-2xl font-bold leading-[1.35]">
+              ปีหน้าชวนลูกขึ้นเวทีด้วยกัน
+            </h2>
+            <p>เริ่มจากวัดระดับภาษาฟรี แล้ว teacher จะแนะนำ Class ที่เหมาะกับลูก</p>
+          </div>
           <router-link
             :to="bookingLink"
-            class="mt-auto flex h-[52px] items-center justify-center rounded-full bg-sun font-semibold text-ink"
+            class="flex h-[52px] flex-none items-center justify-center rounded-full bg-sun font-semibold text-ink md:px-10"
             >นัดวัดระดับฟรี</router-link
           >
         </div>
